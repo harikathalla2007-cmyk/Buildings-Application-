@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bloom Flowers 🌸</title>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:Arial,sans-serif;background:#fff5f8}
+        header{background:#e91e63;color:white;text-align:center;padding:25px}
+        nav{background:white;padding:15px;text-align:center;box-shadow:0 2px 5px #ddd}
+        nav a{color:#e91e63;text-decoration:none;margin:15px;font-weight:bold}
+        .search{text-align:center;margin:25px}
+        .search input{width:80%;max-width:500px;padding:12px;border:1px solid #ccc;border-radius:25px;font-size:16px}
+        h2{text-align:center;color:#e91e63;margin:20px}
+        .products{display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+        .card{background:white;width:220px;padding:20px;text-align:center;border-radius:12px;box-shadow:0 3px 10px #ddd;transition:transform .3s ease,box-shadow .3s ease}
+        .card:hover{transform:translateY(-8px) scale(1.03);box-shadow:0 8px 20px #ccc}
+        .flower{font-size:70px;transition:transform .3s ease}
+        .card:hover .flower{transform:rotate(8deg) scale(1.1)}
+        .card h3{color:#e91e63;margin:10px}
+        button{background:#e91e63;color:white;border:none;padding:10px 15px;border-radius:5px;cursor:pointer;transition:transform .2s,background .3s}
+        button:hover{background:#c2185b;transform:scale(1.05)}
+        .cart{background:white;max-width:700px;margin:40px auto;padding:25px;border-radius:12px;box-shadow:0 3px 10px #ddd}
+        .cart-item{display:flex;justify-content:space-between;align-items:center;background:#fff0f5;padding:12px;margin:10px 0;border-radius:5px;transition:transform .3s ease}
+        .cart-item:hover{transform:translateX(5px)}
+        .delete{background:red}
+        footer{background:#e91e63;color:white;text-align:center;padding:20px;margin-top:30px}
+        #celebration{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:9999}
+        .piece{position:absolute;top:-30px;width:10px;height:20px;animation:paperFall 2.5s linear forwards}
+        @keyframes paperFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+        #message{position:fixed;top:25px;left:50%;transform:translateX(-50%) scale(0);background:white;color:#e91e63;padding:15px 25px;border-radius:30px;box-shadow:0 5px 20px #aaa;font-weight:bold;z-index:10000;transition:transform .4s ease}
+        #message.show{transform:translateX(-50%) scale(1)}
+        @media(max-width:600px){
+            header{padding:20px 10px}
+            header h1{font-size:25px}
+            nav a{margin:5px;font-size:14px}
+            .products{flex-direction:column;align-items:center}
+            .card{width:90%;max-width:300px}
+            .cart{width:90%;margin:30px auto}
+            .cart-item{font-size:14px}
+            .search input{width:90%}
+        }
+    </style>
+</head>
+<body>
+<header><h1>🌸 Bloom Flowers 🌸</h1><p>Fresh Flowers Delivered to Your Door</p></header>
+<nav><a href="#">Home</a><a href="#flowers">Flowers</a><a href="#cart">Cart 🛒</a></nav>
+
+<div class="search">
+    <input id="searchInput" type="text" placeholder="Search flowers..." onkeyup="searchFlowers()">
+</div>
+
+<h2>Our Flowers</h2>
+
+<div class="products" id="flowers">
+    <div class="card" data-name="rose"><div class="flower">🌹</div><h3>Rose</h3><p>Beautiful Red Rose</p><p><b>₹50</b></p><br><button onclick="addToCart('Rose',50)">Add to Cart</button></div>
+    <div class="card" data-name="tulip"><div class="flower">🌷</div><h3>Tulip</h3><p>Beautiful Pink Tulip</p><p><b>₹80</b></p><br><button onclick="addToCart('Tulip',80)">Add to Cart</button></div>
+    <div class="card" data-name="sunflower"><div class="flower">🌻</div><h3>Sunflower</h3><p>Bright Yellow Flower</p><p><b>₹60</b></p><br><button onclick="addToCart('Sunflower',60)">Add to Cart</button></div>
+    <div class="card" data-name="lotus"><div class="flower">🪷</div><h3>Lotus</h3><p>Beautiful Lotus</p><p><b>₹70</b></p><br><button onclick="addToCart('Lotus',70)">Add to Cart</button></div>
+    <div class="card" data-name="hibiscus"><div class="flower">🌺</div><h3>Hibiscus</h3><p>Fresh Hibiscus</p><p><b>₹40</b></p><br><button onclick="addToCart('Hibiscus',40)">Add to Cart</button></div>
+    <div class="card" data-name="cherry blossom"><div class="flower">🌸</div><h3>Cherry Blossom</h3><p>Lovely Pink Blossom</p><p><b>₹90</b></p><br><button onclick="addToCart('Cherry Blossom',90)">Add to Cart</button></div>
+</div>
+
+<div class="cart" id="cart">
+    <h2>🛒 My Flower Cart</h2>
+    <div id="cartItems"><p>Your cart is empty.</p></div>
+    <h3>Total: ₹<span id="total">0</span></h3><br>
+    <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<footer><p>© 2026 Bloom Flowers 🌸</p></footer>
+<div id="celebration"></div>
+<div id="message">🌸 Item Added to Cart! 🛒</div>
+
+<script>
+let cart=[],total=0;
+function addToCart(name,price){cart.push({name,price});total+=price;displayCart();createPaperShot();showMessage()}
+function displayCart(){
+    let cartItems=document.getElementById("cartItems");cartItems.innerHTML="";
+    if(cart.length===0){cartItems.innerHTML="<p>Your cart is empty.</p>";document.getElementById("total").innerText=0;return}
+    cart.forEach((item,index)=>{let div=document.createElement("div");div.className="cart-item";div.innerHTML="<span>🌸 "+item.name+" - ₹"+item.price+"</span><button class='delete' onclick='removeItem("+index+")'>Remove</button>";cartItems.appendChild(div)});
+    document.getElementById("total").innerText=total
+}
+function removeItem(index){total-=cart[index].price;cart.splice(index,1);displayCart()}
+function searchFlowers(){
+    let search=document.getElementById("searchInput").value.toLowerCase();
+    document.querySelectorAll(".card").forEach(card=>{card.style.display=card.getAttribute("data-name").includes(search)?"block":"none"})
+}
+function createPaperShot(){
+    let container=document.getElementById("celebration");container.innerHTML="";
+    let symbols=["🌸","🎀","💖","✨","🌷","🌹"];
+    for(let i=0;i<60;i++){
+        let piece=document.createElement("div");piece.className="piece";
+        piece.innerText=symbols[Math.floor(Math.random()*symbols.length)];
+        piece.style.left=Math.random()*100+"%";
+        piece.style.animationDuration=(1.5+Math.random()*2)+"s";
+        piece.style.fontSize=(12+Math.random()*15)+"px";
+        container.appendChild(piece)
+    }
+    setTimeout(()=>container.innerHTML="",4000)
+}
+function showMessage(){
+    let message=document.getElementById("message");message.classList.add("show");
+    setTimeout(()=>message.classList.remove("show"),1500)
+}
+function placeOrder(){
+    if(cart.length===0){alert("Please add flowers to your cart 🌸");return}
+    alert("🎉 Order placed successfully!\n\nTotal Amount: ₹"+total);
+    cart=[];total=0;displayCart()
+}
+</script>
+</body>
+</html>
